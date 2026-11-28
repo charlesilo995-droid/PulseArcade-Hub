@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PulseArcade Hub — Indie Game & Web App Showcase</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: #0f172a;
+    --panel-2: #17223b;
+    --border: #263554;
+    --primary: #3b82f6;
+    --accent: #10b981;
+    --purple: #8b5cf6;
+    --gold: #f59e0b;
+    --rose: #f43f5e;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    line-height: 1.45;
+  }
+  .container {
+    width: 100%;
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Top Nav */
+  header {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, #2563eb, #8b5cf6, #10b981);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 21px; font-weight: 900;
+  }
+  .brand h1 { margin: 0; font-size: 18px; font-weight: 900; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+  .nav-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-pill {
+    background: #080d18;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 13px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .nav-pill.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  /* Hero Banner */
+  .hero {
+    background: radial-gradient(circle at top right, rgba(139, 92, 246, 0.22), transparent 55%),
+                radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.16), transparent 55%),
+                var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; }
+  }
+  .tag-badge {
+    display: inline-block;
+    background: rgba(59, 130, 246, 0.18);
+    border: 1px solid rgba(96, 165, 250, 0.4);
+    color: #93c5fd;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .hero h2 { margin: 0 0 8px; font-size: 24px; font-weight: 900; }
+  .hero p { margin: 0 0 14px; font-size: 13px; color: #cbd5e1; }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: none; border-radius: 10px; padding: 10px 15px;
+    font-size: 12.5px; font-weight: 800; color: #fff; cursor: pointer;
+  }
+  .btn-primary { background: linear-gradient(135deg, #2563eb, #7c3aed); }
+  .btn-green { background: linear-gradient(135deg, #059669, #10b981); }
+  .btn-gold { background: linear-gradient(135deg, #d97706, #f59e0b); color: #090d16; }
+  .btn-dark { background: var(--panel-2); border: 1px solid var(--border); }
+
+  /* Playable Arcade Stage */
+  .arcade-box {
+    background: #060911;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .arcade-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 0 4px;
+  }
+  canvas#play-canvas {
+    width: 100%;
+    height: 220px;
+    border-radius: 10px;
+    background: #0b1222;
+    display: block;
+    touch-action: none;
+  }
+  .touch-bar {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .touch-btn {
+    flex: 1;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* Sections */
+  .tab-section { display: none; flex-direction: column; gap: 14px; }
+  .tab-section.active { display: flex; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 800; }
+  .muted { color: var(--muted); font-size: 12.5px; margin: 0 0 12px; }
+
+  /* Catalog Grid */
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chip {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: #e2e8f0;
+    padding: 7px 12px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #052e16; }
+
+  .grid-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .item-card {
+    background: #090e1a;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .item-head strong { font-size: 14px; }
+  .pill-type {
+    font-size: 10.5px; font-weight: 800; padding: 3px 8px;
+    border-radius: 999px; background: rgba(59, 130, 246, 0.2); color: #93c5fd;
+  }
+  .pill-type.app { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+  .item-meta { font-size: 11.5px; color: var(--gold); font-weight: 700; }
+
+  /* Forms & Lists */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%;
+    background: #080d18;
+    border: 1px solid #334155;
+    color: var(--text);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 13px;
+  }
+  textarea { min-height: 72px; resize: vertical; }
+
+  .log-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .log-item {
+    background: #080d18;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+  }
+  .log-item strong { font-size: 13.5px; display: block; }
+  .log-item small { color: var(--gold); font-weight: 700; }
+  .log-item p { margin: 5px 0 0; font-size: 12.5px; color: #cbd5e1; }
+
+  .tester-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 10px;
+  }
+  .tester-table th, .tester-table td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tester-table th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; }
+
+  #toast {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: #1e293b; border: 1px solid var(--accent); color: #fff;
+    padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    display: none; z-index: 90;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <div class="logo">🎮</div>
+      <div>
+        <h1 id="hub-title">PulseArcade Hub</h1>
+        <p id="hub-tagline">Instant-Play Indie Games, Web Apps, Patch Notes & Playtester Signups</p>
+      </div>
+    </div>
+    <div class="nav-pills">
+      <button class="nav-pill active" data-tab="showcase">🕹️ Play & Showcase</button>
+      <button class="nav-pill" data-tab="updates">📋 Patch Notes</button>
+      <button class="nav-pill" data-tab="community">🎟️ Playtesters</button>
+      <button class="nav-pill" data-tab="studio">⚙️ Studio Settings</button>
+    </div>
+  </header>
+
+  <!-- HERO + LIVE PLAYABLE GAME STAGE -->
+  <section class="hero">
+    <div>
+      <div class="tag-badge" id="hero-badge">FEATURED RELEASE • v1.4 LIVE</div>
+      <h2 id="hero-heading">Play Browser Games & Web Apps Instantly</h2>
+      <p id="hero-desc">Built for players and creators: test playable builds right on the page, check patch notes, download standalone HTML builds, or join early playtesting.</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="hero-start-game">▶ Play Featured Game</button>
+        <button class="btn btn-gold" id="hero-dl-game">⬇️ Download Standalone Game</button>
+        <button class="btn btn-dark" onclick="switchTab('community')">🎟️ Join Playtest</button>
+      </div>
+    </div>
+
+    <div class="arcade-box">
+      <div class="arcade-top">
+        <span>⚡ NEON LANE DASH (LIVE DEMO)</span>
+        <span style="color:var(--gold);">Score: <b id="g-score">0</b> | Best: <b id="g-best">0</b></span>
+      </div>
+      <canvas id="play-canvas" width="440" height="220"></canvas>
+      <div class="touch-bar">
+        <button class="touch-btn" id="t-left">◀ Move Left</button>
+        <button class="touch-btn" id="t-restart">🔄 Restart</button>
+        <button class="touch-btn" id="t-right">Move Right ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 1: GAMES & APPS SHOWCASE -->
+  <section class="tab-section active" id="tab-showcase">
+    <div class="card">
+      <h3>Catalog: Playable Games & Utility Web Apps</h3>
+      <p class="muted">Filter releases, launch a live preview in the stage above, or download a self-contained HTML build.</p>
+      <div class="filter-bar">
+        <button class="chip active" data-filter="all">All Releases</button>
+        <button class="chip" data-filter="game">🕹️ Games</button>
+        <button class="chip" data-filter="app">🛠️ Web Apps</button>
+      </div>
+      <div class="grid-cards" id="catalog-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PATCH NOTES & DEVLOG -->
+  <section class="tab-section" id="tab-updates">
+    <div class="card">
+      <h3>Post New Patch Note / Devlog</h3>
+      <p class="muted">Keep players informed on balance updates, bug fixes, and new app features.</p>
+      <div class="form-grid">
+        <div>
+          <label for="patch-ver">Version Tag</label>
+          <input type="text" id="patch-ver" placeholder="e.g. v1.5">
+        </div>
+        <div>
+          <label for="patch-title">Update Headline</label>
+          <input type="text" id="patch-title" placeholder="e.g. Faster Lane Speed & Touch Polish">
+        </div>
+      </div>
+      <div>
+        <label for="patch-body">Release Notes</label>
+        <textarea id="patch-body" placeholder="Describe what changed in this build..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-green" id="add-patch-btn">+ Publish Patch Note</button>
+      </div>
+      <div class="log-list" id="patch-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PLAYTESTERS & COMMUNITY SIGNUPS -->
+  <section class="tab-section" id="tab-community">
+    <div class="card">
+      <h3>Join Playtest & Early Access List</h3>
+      <p class="muted">Sign up for upcoming game builds and web tools. Export your saved list anytime.</p>
+      <div class="form-grid">
+        <div>
+          <label for="tester-name">Player / Tester Name</label>
+          <input type="text" id="tester-name" placeholder="Alex Rivera">
+        </div>
+        <div>
+          <label for="tester-email">Email or Handle</label>
+          <input type="text" id="tester-email" placeholder="alex@example.com">
+        </div>
+        <div>
+          <label for="tester-platform">Primary Device</label>
+          <select id="tester-platform">
+            <option value="Mobile (Android / iOS)">Mobile (Android / iOS)</option>
+            <option value="Desktop Browser">Desktop Browser</option>
+            <option value="Both Mobile & Desktop">Both Mobile & Desktop</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="join-btn">🎟️ Register Tester</button>
+        <button class="btn btn-gold" id="export-csv-btn">⬇️ Export Testers (.CSV)</button>
+      </div>
+
+      <table class="tester-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Contact</th>
+            <th>Device</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="tester-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 4: STUDIO SETTINGS -->
+  <section class="tab-section" id="tab-studio">
+    <div class="card">
+      <h3>Customize Hub Branding</h3>
+      <p class="muted">Personalize the hub title, tagline, and featured badge for your release.</p>
+      <div class="form-grid">
+        <div>
+          <label for="cfg-title">Hub Title</label>
+          <input type="text" id="cfg-title">
+        </div>
+        <div>
+          <label for="cfg-badge">Featured Badge</label>
+          <input type="text" id="cfg-badge">
+        </div>
+      </div>
+      <div>
+        <label for="cfg-tagline">Hub Tagline</label>
+        <input type="text" id="cfg-tagline">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-green" id="save-cfg-btn">💾 Save Hub Settings</button>
+        <button class="btn btn-dark" id="reset-demo-btn">↺ Reset Demo Data</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="toast">Saved!</div>
+
+<script>
+(function() {
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(t._t);
+    t._t = setTimeout(() => { t.style.display = 'none'; }, 2200);
+  }
+
+  function readStore(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+  function writeStore(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {}
+  }
+
+  // Navigation Tabs
+  window.switchTab = function(tabName) {
+    document.querySelectorAll('.nav-pill').forEach(p => p.classList.toggle('active', p.dataset.tab === tabName));
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + tabName));
+  };
+  document.querySelectorAll('.nav-pill').forEach(p => {
+    p.addEventListener('click', () => switchTab(p.dataset.tab));
+  });
+
+  // Hub Config
+  const defaultCfg = {
+    title: 'PulseArcade Hub',
+    badge: 'FEATURED RELEASE • v1.4 LIVE',
+    tagline: 'Instant-Play Indie Games, Web Apps, Patch Notes & Playtester Signups'
+  };
+  let cfg = readStore('pulse_cfg', defaultCfg);
+
+  function applyCfg() {
+    document.getElementById('hub-title').textContent = cfg.title;
+    document.getElementById('hero-badge').textContent = cfg.badge;
+    document.getElementById('hub-tagline').textContent = cfg.tagline;
+    document.getElementById('cfg-title').value = cfg.title;
+    document.getElementById('cfg-badge').value = cfg.badge;
+    document.getElementById('cfg-tagline').value = cfg.tagline;
+  }
+  applyCfg();
+
+  document.getElementById('save-cfg-btn').addEventListener('click', () => {
+    cfg = {
+      title: document.getElementById('cfg-title').value.trim() || defaultCfg.title,
+      badge: document.getElementById('cfg-badge').value.trim() || defaultCfg.badge,
+      tagline: document.getElementById('cfg-tagline').value.trim() || defaultCfg.tagline
+    };
+    writeStore('pulse_cfg', cfg);
+    applyCfg();
+    toast('💾 Hub settings saved!');
+  });
+
+  // Catalog Items
+  const CATALOG = [
+    {
+      id: 'neon-dash',
+      type: 'game',
+      name: 'Neon Lane Dash',
+      meta: 'v1.4 • Arcade Runner • WebGL/Canvas',
+      desc: 'Switch between 3 lanes to dodge incoming blocks and rack up high scores.',
+      standaloneHtml: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neon Lane Dash</title><style>body{margin:0;background:#070b14;color:#fff;font-family:system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh}canvas{background:#0f172a;border:1px solid #334155;border-radius:12px}button{margin:8px 4px;padding:10px 16px;border:none;border-radius:8px;background:#3b82f6;color:#fff;font-weight:800;cursor:pointer}</style></head><body><h3>⚡ Neon Lane Dash</h3><p>Score: <span id="s">0</span></p><canvas id="c" width="320" height="220"></canvas><div><button onclick="lane=Math.max(0,lane-1)">◀ Left</button><button onclick="lane=Math.min(2,lane+1)">Right ▶</button></div><script>const c=document.getElementById('c'),x=c.getContext('2d');let lane=1,sc=0,obs={l:Math.floor(Math.random()*3),y:0};setInterval(()=>{x.clearRect(0,0,320,220);for(let i=0;i<3;i++)x.strokeRect(i*106.6+8,6,90,208);obs.y+=5;if(obs.y>220){obs.y=0;obs.l=Math.floor(Math.random()*3);sc++;document.getElementById('s').textContent=sc;}if(obs.l===lane&&obs.y>165){sc=0;obs.y=0;document.getElementById('s').textContent=0;}x.fillStyle='#f43f5e';x.fillRect(obs.l*106.6+28,obs.y,50,22);x.fillStyle='#34d399';x.fillRect(lane*106.6+33,175,40,26);},25);</script></body></html>`
+    },
+    {
+      id: 'sprint-timer',
+      type: 'app',
+      name: 'Session Sprint Timer',
+      meta: 'v1.1 • Focus & Study Utility',
+      desc: 'Clean countdown timer with quick preset blocks for coding, editing, and focus sprints.',
+      standaloneHtml: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Session Sprint Timer</title><style>body{margin:0;background:#090d16;color:#fff;font-family:system-ui;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center}.box{background:#111827;padding:24px;border-radius:16px;border:1px solid #263554}#t{font-size:44px;font-weight:900;color:#38bdf8;margin:12px 0}button{padding:10px 16px;border:none;border-radius:9px;background:#10b981;color:#fff;font-weight:800;margin:4px;cursor:pointer}</style></head><body><div class="box"><h2>⏱️ Sprint Timer</h2><div id="t">25:00</div><button onclick="start(1500)">25m Focus</button><button onclick="start(300)">5m Break</button><button onclick="clearInterval(iv);rem=0;render()">Reset</button></div><script>let rem=1500,iv=null;function render(){const m=String(Math.floor(rem/60)).padStart(2,'0'),s=String(rem%60).padStart(2,'0');document.getElementById('t').textContent=m+':'+s;}function start(sec){clearInterval(iv);rem=sec;render();iv=setInterval(()=>{if(rem>0){rem--;render();}},1000);}render();</script></body></html>`
+    },
+    {
+      id: 'score-keeper',
+      type: 'app',
+      name: 'Match & Party Scorekeeper',
+      meta: 'v1.0 • 2-Player / Team Tracker',
+      desc: 'Fast score counter for home matches, mini-games, and friendly challenges.',
+      standaloneHtml: `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scorekeeper</title><style>body{margin:0;background:#070b14;color:#fff;font-family:system-ui;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:14px}.wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}.team{background:#0f172a;border:1px solid #263554;padding:18px;border-radius:14px;text-align:center;min-width:140px}.n{font-size:42px;font-weight:900;color:#fbbf24;margin:8px 0}button{padding:9px 14px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-weight:800;cursor:pointer}</style></head><body><div class="wrap"><div class="team"><div>HOME</div><div class="n" id="a">0</div><button onclick="document.getElementById('a').textContent=+document.getElementById('a').textContent+1">+1 Point</button></div><div class="team"><div>AWAY</div><div class="n" id="b">0</div><button onclick="document.getElementById('b').textContent=+document.getElementById('b').textContent+1">+1 Point</button></div></div></body></html>`
+    }
+  ];
+
+  let activeFilter = 'all';
+  function downloadHtml(name, htmlStr) {
+    const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2500);
+    toast('⬇️ Downloaded ' + a.download);
+  }
+
+  function renderCatalog() {
+    const grid = document.getElementById('catalog-grid');
+    grid.innerHTML = '';
+    CATALOG.filter(item => activeFilter === 'all' || item.type === activeFilter).forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'item-card';
+      card.innerHTML = `
+        <div>
+          <div class="item-head">
+            <strong>${item.name}</strong>
+            <span class="pill-type ${item.type === 'app' ? 'app' : ''}">${item.type.toUpperCase()}</span>
+          </div>
+          <div class="item-meta" style="margin:5px 0;">${item.meta}</div>
+          <p style="margin:0; font-size:12.5px; color:#cbd5e1;">${item.desc}</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary launch-btn" style="padding:8px 12px;">▶ Launch</button>
+          <button class="btn btn-gold dl-item-btn" style="padding:8px 12px;">⬇️ .HTML</button>
+        </div>
+      `;
+      card.querySelector('.launch-btn').addEventListener('click', () => {
+        resetArcade();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        toast('🎮 Loaded ' + item.name);
+      });
+      card.querySelector('.dl-item-btn').addEventListener('click', () => {
+        downloadHtml(item.name, item.standaloneHtml);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  document.querySelectorAll('.chip[data-filter]').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('.chip[data-filter]').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      activeFilter = c.dataset.filter;
+      renderCatalog();
+    });
+  });
+  renderCatalog();
+
+  document.getElementById('hero-start-game').addEventListener('click', () => {
+    resetArcade();
+    toast('⚡ Run started!');
+  });
+  document.getElementById('hero-dl-game').addEventListener('click', () => {
+    downloadHtml(CATALOG[0].name, CATALOG[0].standaloneHtml);
+  });
+
+  // Live Playable Canvas Game (Neon Lane Dash)
+  const gCanvas = document.getElementById('play-canvas');
+  const gCtx = gCanvas.getContext('2d');
+  let bestScore = Number(readStore('pulse_best', 0)) || 0;
+  let score = 0;
+  let playerLane = 1; // 0, 1, 2
+  let obstacles = [];
+  let spawnCounter = 0;
+  let gameOver = false;
+
+  document.getElementById('g-best').textContent = bestScore;
+
+  function resetArcade() {
+    score = 0;
+    playerLane = 1;
+    obstacles = [];
+    spawnCounter = 0;
+    gameOver = false;
+    document.getElementById('g-score').textContent = '0';
+  }
+
+  function shiftLane(delta) {
+    if (gameOver) { resetArcade(); return; }
+    playerLane = Math.max(0, Math.min(2, playerLane + delta));
+  }
+
+  document.getElementById('t-left').addEventListener('click', () => shiftLane(-1));
+  document.getElementById('t-right').addEventListener('click', () => shiftLane(1));
+  document.getElementById('t-restart').addEventListener('click', resetArcade);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') shiftLane(-1);
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') shiftLane(1);
+  });
+
+  let tx0 = 0;
+  gCanvas.addEventListener('touchstart', e => { if (e.touches[0]) tx0 = e.touches[0].clientX; }, { passive: true });
+  gCanvas.addEventListener('touchend', e => {
+    if (!e.changedTouches[0]) return;
+    const dx = e.changedTouches[0].clientX - tx0;
+    if (Math.abs(dx) > 20) shiftLane(dx < 0 ? -1 : 1);
+  }, { passive: true });
+
+  setInterval(() => {
+    const w = gCanvas.width;
+    const h = gCanvas.height;
+    const laneW = w / 3;
+    gCtx.clearRect(0, 0, w, h);
+
+    // Lanes
+    for (let i = 0; i < 3; i++) {
+      gCtx.strokeStyle = 'rgba(148,163,184,0.18)';
+      gCtx.lineWidth = 2;
+      gCtx.strokeRect(i * laneW + 6, 6, laneW - 12, h - 12);
+    }
+
+    if (!gameOver) {
+      spawnCounter++;
+      if (spawnCounter % 34 === 0) {
+        obstacles.push({ lane: Math.floor(Math.random() * 3), y: -24, speed: 4.2 + Math.min(4.5, score * 0.12) });
+      }
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const ob = obstacles[i];
+        ob.y += ob.speed;
+        if (ob.y > h - 46 && ob.y < h - 14 && ob.lane === playerLane) {
+          gameOver = true;
+          toast('💥 Crash! Tap Restart to run again.');
+        }
+        if (ob.y > h) {
+          obstacles.splice(i, 1);
+          if (!gameOver) {
+            score++;
+            document.getElementById('g-score').textContent = score;
+            if (score > bestScore) {
+              bestScore = score;
+              writeStore('pulse_best', bestScore);
+              document.getElementById('g-best').textContent = bestScore;
+            }
+          }
+        }
+      }
+    }
+
+    // Draw obstacles
+    gCtx.fillStyle = '#f43f5e';
+    obstacles.forEach(ob => {
+      gCtx.fillRect(ob.lane * laneW + laneW * 0.24, ob.y, laneW * 0.52, 22);
+    });
+
+    // Draw player
+    gCtx.fillStyle = gameOver ? '#94a3b8' : '#34d399';
+    gCtx.fillRect(playerLane * laneW + laneW * 0.28, h - 42, laneW * 0.44, 28);
+
+    if (gameOver) {
+      gCtx.fillStyle = 'rgba(7,11,20,0.72)';
+      gCtx.fillRect(0, 0, w, h);
+      gCtx.fillStyle = '#fbbf24';
+      gCtx.font = 'bold 18px system-ui';
+      gCtx.textAlign = 'center';
+      gCtx.fillText('RUN OVER — TAP RESTART', w / 2, h / 2);
+    }
+  }, 24);
+
+  // Patch Notes
+  const defaultPatches = [
+    { ver: 'v1.4', title: 'Neon Lane Dash Launch & Touch Controls', body: 'Added 3-lane arcade runner, swipe & button controls, local best score persistence, and standalone HTML download.' },
+    { ver: 'v1.3', title: 'Utility Web Apps Added to Showcase', body: 'Added Session Sprint Timer and Match & Party Scorekeeper alongside playable games.' }
+  ];
+  let patches = readStore('pulse_patches', defaultPatches);
+
+  function renderPatches() {
+    const list = document.getElementById('patch-list');
+    list.innerHTML = patches.map(p => `
+      <div class="log-item">
+        <small>${p.ver}</small>
+        <strong>${p.title}</strong>
+        <p>${p.body}</p>
+      </div>
+    `).join('');
+  }
+  renderPatches();
+
+  document.getElementById('add-patch-btn').addEventListener('click', () => {
+    const ver = document.getElementById('patch-ver').value.trim() || 'v1.5';
+    const title = document.getElementById('patch-title').value.trim();
+    const body = document.getElementById('patch-body').value.trim();
+    if (!title || !body) { toast('Enter a headline and release notes.'); return; }
+    patches.unshift({ ver, title, body });
+    writeStore('pulse_patches', patches);
+    document.getElementById('patch-ver').value = '';
+    document.getElementById('patch-title').value = '';
+    document.getElementById('patch-body').value = '';
+    renderPatches();
+    toast('📋 Patch note published!');
+  });
+
+  // Playtesters
+  let testers = readStore('pulse_testers', [
+    { name: 'Jordan Brooks', contact: 'jordan@example.com', device: 'Mobile (Android / iOS)', date: '2026-11-20' }
+  ]);
+
+  function renderTesters() {
+    const tbody = document.getElementById('tester-rows');
+    tbody.innerHTML = testers.map(t => `
+      <tr>
+        <td>${t.name}</td>
+        <td>${t.contact}</td>
+        <td>${t.device}</td>
+        <td>${t.date}</td>
+      </tr>
+    `).join('');
+  }
+  renderTesters();
+
+  document.getElementById('join-btn').addEventListener('click', () => {
+    const name = document.getElementById('tester-name').value.trim();
+    const contact = document.getElementById('tester-email').value.trim();
+    const device = document.getElementById('tester-platform').value;
+    if (!name || !contact) { toast('Enter your name and email/handle.'); return; }
+    testers.unshift({ name, contact, device, date: new Date().toISOString().slice(0, 10) });
+    writeStore('pulse_testers', testers);
+    document.getElementById('tester-name').value = '';
+    document.getElementById('tester-email').value = '';
+    renderTesters();
+    toast('🎟️ Registered for playtesting!');
+  });
+
+  document.getElementById('export-csv-btn').addEventListener('click', () => {
+    const rows = ['Name,Contact,Device,Date'].concat(
+      testers.map(t => `"${t.name.replace(/"/g, '""')}","${t.contact.replace(/"/g, '""')}","${t.device}","${t.date}"`)
+    );
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'playtesters.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2500);
+    toast('⬇️ Exported playtesters.csv');
+  });
+
+  document.getElementById('reset-demo-btn').addEventListener('click', () => {
+    cfg = { ...defaultCfg };
+    patches = [...defaultPatches];
+    bestScore = 0;
+    writeStore('pulse_cfg', cfg);
+    writeStore('pulse_patches', patches);
+    writeStore('pulse_best', 0);
+    applyCfg();
+    renderPatches();
+    resetArcade();
+    document.getElementById('g-best').textContent = '0';
+    toast('↺ Demo data reset.');
+  });
+})();
+</script>
+</body>
+</html>
